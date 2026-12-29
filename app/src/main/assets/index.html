@@ -259,6 +259,21 @@
         <div class="mitra-card" id="mitra">
           <div class="orb" id="mitraOrb" onclick="speakMitraDemo()">Mitra</div>
           <div class="mitra-status" id="mitraStatus">Tap orb for live audio intro</div>
+          <select id="mitraLang" onchange="onLangChange()" aria-label="Choose language" style="margin-bottom:10px;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.28);">
+            <option value="en-IN" style="color:#1e1915;">English (IN)</option>
+            <option value="hi-IN" style="color:#1e1915;">Hindi (हिन्दी)</option>
+            <option value="te-IN" style="color:#1e1915;">Telugu (తెలుగు)</option>
+            <option value="ta-IN" style="color:#1e1915;">Tamil (தமிழ்)</option>
+            <option value="kn-IN" style="color:#1e1915;">Kannada (ಕನ್ನಡ)</option>
+            <option value="ml-IN" style="color:#1e1915;">Malayalam (മലയാളം)</option>
+            <option value="bn-IN" style="color:#1e1915;">Bengali (বাংলা)</option>
+            <option value="mr-IN" style="color:#1e1915;">Marathi (मराठी)</option>
+            <option value="gu-IN" style="color:#1e1915;">Gujarati (ગુજરાતી)</option>
+            <option value="pa-IN" style="color:#1e1915;">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="or-IN" style="color:#1e1915;">Odia (ଓଡ଼ିଆ)</option>
+            <option value="ur-IN" style="color:#1e1915;">Urdu (اردو)</option>
+            <option value="as-IN" style="color:#1e1915;">Assamese (অসমীয়া)</option>
+          </select>
           <p class="mitra-script" id="mitraScript">
             "Namaste! I am Mitra, your AI voice guide for Explore India. Ask about tourism circuits, youth sports hubs, or student budgets in rupees."
           </p>
@@ -387,6 +402,32 @@
       `;
     }
 
+    const greetings = {
+      "en-IN": "Namaste! I am Mitra, your AI voice guide for Explore India. Choose a circuit below to preview heritage spots, youth sports trails, and smart rupee budgets.",
+      "hi-IN": "नमस्ते! मैं मित्र हूँ, एक्सप्लोर इंडिया के लिए आपका एआई वॉइस गाइड। आइए पर्यटन, युवा खेल और बजट योजना बनाएं।",
+      "te-IN": "నమస్కారం! నేను మిత్ర, ఎక్స్‌ప్లోర్ ఇండియా కోసం మీ ఏఐ వాయిస్ గైడ్. పర్యాటకం, యువజన క్రీడలు, సంస్కృతి మరియు బడ్జెట్ ప్రణాళికలను కలిసి రూపొందిద్దాం.",
+      "ta-IN": "வணக்கம்! நான் மித்ரா, எக்ஸ்புளோர் இந்தியாவின் உங்கள் ஏஐ குரல் வழிகாட்டி. சுற்றுலா, இளைஞர் விளையாட்டு மற்றும் பட்ஜெட் திட்டமிடலாம்.",
+      "kn-IN": "ನಮಸ್ಕಾರ! ನಾನು ಮಿತ್ರ, ಎಕ್ಸ್‌ಪ್ಲೋರ್ ಇಂಡಿಯಾದ ನಿಮ್ಮ ಎಐ ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ. ಪ್ರವಾಸೋದ್ಯಮ, ಯುವ ಕ್ರೀಡೆ ಮತ್ತು ಬಜೆಟ್ ಯೋಜನೆ ರೂಪಿಸೋಣ.",
+      "ml-IN": "നമസ്കാരം! ഞാൻ മിത്ര, എക്സ്പ്ലോർ ഇന്ത്യയുടെ നിങ്ങളുടെ എഐ വോയ്സ് ഗൈഡ്. യാത്രയും കായികവും ബജറ്റും നമുക്ക് ആസൂത്രണം ചെയ്യാം.",
+      "bn-IN": "নমস্কার! আমি মিত্র, এক্সপ্লোর ইন্ডিয়ার আপনার এআই ভয়েস গাইড। চলুন ভ্রমণ, যুব ক্রীড়া ও বাজেট পরিকল্পনা করি।",
+      "mr-IN": "नमस्कार! मी मित्र आहे, एक्सप्लोर इंडियाचा तुमचा एआय व्हॉइस गाइड. चला पर्यटन, युवक क्रीडा आणि बजेट नियोजन करूया.",
+      "gu-IN": "નમસ્તે! હું મિત્ર છું, એક્સપ્લોર ઇન્ડિયા માટે તમારો એઆઈ વોઇસ ગાઈડ. ચાલો પ્રવાસ, યુવા રમતગમત અને બજેટ આયોજન કરીએ.",
+      "pa-IN": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਮਿੱਤਰ ਹਾਂ, ਐਕਸਪਲੋਰ ਇੰਡੀਆ ਲਈ ਤੁਹਾਡਾ ਏਆਈ ਵੌਇਸ ਗਾਈਡ। ਆਓ ਸੈਰ-ਸਪਾਟਾ, ਖੇਡਾਂ ਅਤੇ ਬਜਟ ਦੀ ਯੋਜਨਾ ਬਣਾਈਏ।",
+      "or-IN": "ନମସ୍କାର! ମୁଁ ମିତ୍ର, ଏକ୍ସପ୍ଲୋର୍ ଇଣ୍ଡିଆ ପାଇଁ ଆପଣଙ୍କ ଏଆଇ ଭଏସ୍ ଗାଇଡ୍। ଚାଲନ୍ତୁ ପର୍ଯ୍ୟଟନ, ଯୁବ କ୍ରୀଡ଼ା ଓ ବଜେଟ୍ ଯୋଜନା କରିବା।",
+      "ur-IN": "آداب! میں مترا ہوں، ایکسپلور انڈیا کے لیے آپ کا اے آئی وائس گائیڈ۔ آئیں سیاحت، کھیلوں اور بجٹ کی منصوبہ بندی کریں۔",
+      "as-IN": "নমস্কাৰ! মই মিত্ৰ, এক্সপ্ল'ৰ ইণ্ডিয়াৰ বাবে আপোনাৰ এআই ভয়েচ গাইড। আহক পৰ্যটন, যুৱ ক্ৰীড়া আৰু বাজেট পৰিকল্পনা কৰোঁ।"
+    };
+
+    function getSelectedLang() {
+      const el = document.getElementById("mitraLang");
+      return el ? el.value : "en-IN";
+    }
+
+    function onLangChange() {
+      const lang = getSelectedLang();
+      document.getElementById("mitraScript").textContent = `"${greetings[lang] || greetings["en-IN"]}"`;
+    }
+
     function speakText(text) {
       const orb = document.getElementById("mitraOrb");
       const status = document.getElementById("mitraStatus");
@@ -397,7 +438,7 @@
       }
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-IN";
+      u.lang = getSelectedLang();
       u.rate = 1.0;
       u.onstart = () => { orb.classList.add("speaking"); status.textContent = "Mitra is speaking..."; };
       u.onend = () => { orb.classList.remove("speaking"); status.textContent = "Tap orb for live audio intro"; };
@@ -411,7 +452,8 @@
     }
 
     function speakMitraDemo() {
-      speakText("Namaste! I am Mitra, your AI voice guide for Explore India. Choose a circuit below to preview heritage spots, youth sports trails, and smart rupee budgets.");
+      const lang = getSelectedLang();
+      speakText(greetings[lang] || greetings["en-IN"]);
     }
 
     function askMitraQuick() {

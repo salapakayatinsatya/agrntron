@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Savings
@@ -36,7 +37,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -223,6 +223,91 @@ fun BudgetScreen(
                                         }
                                     }
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Separated Budget Allocation per Category
+            item {
+                val allocations = listOf(
+                    Triple(ExpenseCategory.STAY, "Hotels & Stay", 0.28f),
+                    Triple(ExpenseCategory.TRANSPORT, "Transport & Rail", 0.24f),
+                    Triple(ExpenseCategory.FOOD, "Food & Restaurants", 0.20f),
+                    Triple(ExpenseCategory.SPORTS, "Sports & Trails", 0.16f),
+                    Triple(ExpenseCategory.CULTURE, "Culture & Entry", 0.12f)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Separated Budget Split",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    allocations.forEach { (cat, label, share) ->
+                        val allocated = (totalBudget * share).toInt().coerceAtLeast(1)
+                        val spent = allExpenses.filter { it.categoryEnum() == cat }.sumOf { it.amountInr }
+                        val progress = (spent.toFloat() / allocated.toFloat()).coerceIn(0f, 1f)
+                        val over = spent > allocated
+                        val catColor = categoryColor(cat)
+                        Card(
+                            onClick = {
+                                selectedCategory = if (selectedCategory == cat) null else cat
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (selectedCategory == cat) {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainer
+                                }
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("budget_split_${cat.name.lowercase()}")
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(10.dp)
+                                                .clip(CircleShape)
+                                                .background(catColor)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = "$label (${(share * 100).toInt()}%)",
+                                            style = MaterialTheme.typography.titleSmall
+                                        )
+                                    }
+                                    Text(
+                                        text = "${formatInr(spent)} / ${formatInr(allocated)}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                LinearProgressIndicator(
+                                    progress = { progress },
+                                    color = if (over) MaterialTheme.colorScheme.error else catColor,
+                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp)
+                                        .clip(CircleShape)
+                                )
+                                Text(
+                                    text = if (over) {
+                                        "Over allocation by ${formatInr(spent - allocated)}"
+                                    } else {
+                                        "${formatInr(allocated - spent)} remaining in this budget"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }

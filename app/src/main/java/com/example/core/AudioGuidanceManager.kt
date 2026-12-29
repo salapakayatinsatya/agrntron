@@ -17,6 +17,32 @@ import java.util.UUID
 
 private const val TAG = "AudioGuidance"
 
+data class IndianLanguage(
+    val label: String,
+    val languageTag: String,
+    val languageCode: String,
+    val regionCode: String = "IN"
+)
+
+val SUPPORTED_INDIAN_LANGUAGES = listOf(
+    IndianLanguage("English (IN)", "en-IN", "en"),
+    IndianLanguage("Hindi", "hi-IN", "hi"),
+    IndianLanguage("Telugu", "te-IN", "te"),
+    IndianLanguage("Tamil", "ta-IN", "ta"),
+    IndianLanguage("Kannada", "kn-IN", "kn"),
+    IndianLanguage("Malayalam", "ml-IN", "ml"),
+    IndianLanguage("Bengali", "bn-IN", "bn"),
+    IndianLanguage("Marathi", "mr-IN", "mr"),
+    IndianLanguage("Gujarati", "gu-IN", "gu"),
+    IndianLanguage("Punjabi", "pa-IN", "pa"),
+    IndianLanguage("Odia", "or-IN", "or"),
+    IndianLanguage("Urdu", "ur-IN", "ur"),
+    IndianLanguage("Assamese", "as-IN", "as")
+)
+
+fun findIndianLanguage(label: String): IndianLanguage =
+    SUPPORTED_INDIAN_LANGUAGES.firstOrNull { it.label == label } ?: SUPPORTED_INDIAN_LANGUAGES.first()
+
 data class AudioStatus(
     val ttsReady: Boolean = false,
     val speaking: Boolean = false,
@@ -91,13 +117,8 @@ class AudioGuidanceManager(context: Context) {
     }
 
     fun setLanguage(languageLabel: String) {
-        activeLocale = when (languageLabel) {
-            "Hindi" -> Locale("hi", "IN")
-            "Tamil" -> Locale("ta", "IN")
-            "Bengali" -> Locale("bn", "IN")
-            "Marathi" -> Locale("mr", "IN")
-            else -> Locale("en", "IN")
-        }
+        val option = findIndianLanguage(languageLabel)
+        activeLocale = Locale(option.languageCode, option.regionCode)
         if (_status.value.ttsReady) {
             applyLocale(activeLocale)
         }
@@ -256,14 +277,7 @@ class AudioGuidanceManager(context: Context) {
                 })
             }
 
-            val languageTag = when (languageLabel) {
-                "Hindi" -> "hi-IN"
-                "Tamil" -> "ta-IN"
-                "Bengali" -> "bn-IN"
-                "Marathi" -> "mr-IN"
-                else -> "en-IN"
-            }
-
+            val languageTag = findIndianLanguage(languageLabel).languageTag
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)

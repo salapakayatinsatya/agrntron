@@ -74,10 +74,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.core.AudioStatus
+import com.example.core.SUPPORTED_INDIAN_LANGUAGES
 import com.example.data.GuideMode
 import com.example.data.VoiceMessage
 
-private val supportedLanguages = listOf("English (IN)", "Hindi", "Tamil", "Bengali", "Marathi")
+private val supportedLanguages = SUPPORTED_INDIAN_LANGUAGES.map { it.label }
 
 private val starterVoicePrompts = listOf(
     "Plan 3 days in Ladakh for sports under ₹15,000",

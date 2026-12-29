@@ -23,9 +23,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -66,11 +69,13 @@ import com.example.core.signOut
 import com.example.data.YatraAiRepository
 import com.example.data.YatraRepository
 import com.example.ui.YatraViewModel
+import com.example.ui.components.AppGuideDialog
 import com.example.ui.components.AudioMiniPlayerBar
 import com.example.ui.components.ProfileAudioSettingsDialog
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.BudgetScreen
 import com.example.ui.screens.DiscoverScreen
+import com.example.ui.screens.NearbyScreen
 import com.example.ui.screens.PlannerScreen
 import com.example.ui.screens.VoiceGuideScreen
 import com.example.ui.screens.WebPageScreen
@@ -86,8 +91,9 @@ enum class AppTab(
     val tag: String
 ) {
     DISCOVER("Discover", Icons.Filled.Explore, Icons.Outlined.Explore, "nav_discover"),
-    VOICE("Voice Guide", Icons.Filled.GraphicEq, Icons.Filled.GraphicEq, "nav_voice"),
+    VOICE("Mitra", Icons.Filled.GraphicEq, Icons.Filled.GraphicEq, "nav_voice"),
     PLANNER("Planner", Icons.Filled.Map, Icons.Outlined.Map, "nav_planner"),
+    NEARBY("Nearby", Icons.Filled.NearMe, Icons.Outlined.NearMe, "nav_nearby"),
     BUDGET("Budget", Icons.Filled.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet, "nav_budget")
 }
 
@@ -179,6 +185,7 @@ private fun YatraVaniShell(
     var showCreateTripSheet by remember { mutableStateOf(false) }
     var showAddExpenseSheet by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showGuideDialog by remember { mutableStateOf(false) }
     var showWebPage by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -237,14 +244,25 @@ private fun YatraVaniShell(
                             Text(
                                 text = when (activeTab) {
                                     AppTab.DISCOVER -> "Explore India"
-                                    AppTab.VOICE -> "Voice Guide"
+                                    AppTab.VOICE -> "Mitra Voice Guide"
                                     AppTab.PLANNER -> "Planner"
+                                    AppTab.NEARBY -> "Nearby Essentials"
                                     AppTab.BUDGET -> "Budget"
                                 },
                                 style = MaterialTheme.typography.headlineMedium
                             )
                         },
                         actions = {
+                            IconButton(
+                                onClick = { showGuideDialog = true },
+                                modifier = Modifier.testTag("app_guide_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+                                    contentDescription = "How to use and key features",
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                             IconButton(
                                 onClick = { showSettingsDialog = true },
                                 modifier = Modifier.testTag("profile_settings_button")
@@ -419,6 +437,8 @@ private fun YatraVaniShell(
                             onDeleteTrip = { tripId -> viewModel.deleteTrip(tripId) }
                         )
 
+                        AppTab.NEARBY -> NearbyScreen()
+
                         AppTab.BUDGET -> BudgetScreen(
                             tripsState = tripsState,
                             expensesState = expensesState,
@@ -467,6 +487,10 @@ private fun YatraVaniShell(
             },
             onDismiss = { showSettingsDialog = false }
         )
+    }
+
+    if (showGuideDialog) {
+        AppGuideDialog(onDismiss = { showGuideDialog = false })
     }
 
     if (showWebPage) {

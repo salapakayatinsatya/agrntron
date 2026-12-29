@@ -49,7 +49,22 @@ MITRA_SYSTEM_INSTRUCTION = (
 )
 
 CATEGORIES = ["STAY", "TRANSPORT", "FOOD", "SPORTS", "CULTURE", "OTHER"]
-LANGUAGES = ["English (IN)", "Hindi", "Tamil", "Bengali", "Marathi"]
+LANGUAGES = {
+    "English (IN)": "en-IN",
+    "Hindi": "hi-IN",
+    "Telugu": "te-IN",
+    "Tamil": "ta-IN",
+    "Kannada": "kn-IN",
+    "Malayalam": "ml-IN",
+    "Bengali": "bn-IN",
+    "Marathi": "mr-IN",
+    "Gujarati": "gu-IN",
+    "Punjabi": "pa-IN",
+    "Odia": "or-IN",
+    "Urdu": "ur-IN",
+    "Assamese": "as-IN",
+}
+LANGUAGE_NAMES = list(LANGUAGES.keys())
 
 
 @dataclass
@@ -140,17 +155,18 @@ class AudioGuide:
         except Exception as exc:
             print(f"[Audio notice] Could not speak audio: {exc}")
 
-    def listen_once(self) -> Optional[str]:
+    def listen_once(self, language_label: str = "English (IN)") -> Optional[str]:
         if sr is None:
             print("SpeechRecognition is not installed. Type your question instead.")
             return None
+        lang_tag = LANGUAGES.get(language_label, "en-IN")
         recognizer = sr.Recognizer()
         try:
             with sr.Microphone() as source:
-                print("Listening... speak now.")
+                print(f"Listening ({language_label})... speak now.")
                 recognizer.adjust_for_ambient_noise(source, duration=0.4)
                 audio = recognizer.listen(source, timeout=6, phrase_time_limit=12)
-            text = recognizer.recognize_google(audio, language="en-IN")
+            text = recognizer.recognize_google(audio, language=lang_tag)
             print(f"You said: {text}")
             return text
         except Exception as exc:
@@ -326,7 +342,7 @@ def voice_guide_menu(mitra: MitraClient, audio: AudioGuide, language: str) -> No
         if user_input.lower() == "q":
             break
         if user_input.lower() == "m":
-            spoken = audio.listen_once()
+            spoken = audio.listen_once(language)
             if not spoken:
                 continue
             user_input = spoken
@@ -430,7 +446,7 @@ def main() -> None:
 
     store = LocalStore()
     audio = AudioGuide()
-    language = LANGUAGES[0]
+    language = LANGUAGE_NAMES[0]
 
     try:
         mitra = MitraClient()
@@ -457,10 +473,10 @@ def main() -> None:
         elif choice == "4":
             budget_menu(mitra, store, audio, language)
         elif choice == "5":
-            print("Languages:", ", ".join(f"{i+1}) {lang}" for i, lang in enumerate(LANGUAGES)))
+            print("Languages:", ", ".join(f"{i+1}) {lang}" for i, lang in enumerate(LANGUAGE_NAMES)))
             lang_pick = input("Choose language number (Enter to keep): ").strip()
-            if lang_pick.isdigit() and 1 <= int(lang_pick) <= len(LANGUAGES):
-                language = LANGUAGES[int(lang_pick) - 1]
+            if lang_pick.isdigit() and 1 <= int(lang_pick) <= len(LANGUAGE_NAMES):
+                language = LANGUAGE_NAMES[int(lang_pick) - 1]
             toggle = input("Toggle auto-speak? (y/n): ").strip().lower()
             if toggle == "y":
                 audio.auto_speak = not audio.auto_speak

@@ -3,7 +3,7 @@
 Standalone Python version of **Explore India** featuring **Mitra**, the AI voice guide for Youth Advancement, Tourism, Sports, Culture, and INR budgeting.
 
 ## Features
-- **Mitra AI Voice Guide**: Multi-turn chat in English (IN), Hindi, Tamil, Bengali, or Marathi with Tour Guide, Sports Scout, Culture Story, and Budget Coach modes.
+- **Mitra AI Voice Guide**: Multi-turn chat in 13 languages (English (IN), Hindi, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, Urdu, and Assamese) with Tour Guide, Sports Scout, Culture Story, and Budget Coach modes.
 - **Real-Time Audio**: Spoken guidance via `pyttsx3` and optional microphone input via `SpeechRecognition`.
 - **AI Trip Planner**: Generates structured day-by-day tourism, youth sports, and culture itineraries with INR cost estimates and youth concession tips.
 - **INR Budget Tracker**: Logs expenses by category and runs Mitra's AI Budget Coach.
