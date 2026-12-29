@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTripFocus(focus) {
+      return focus in ['TOURISM', 'SPORTS', 'CULTURE', 'BALANCED'];
+    }
+
+    function isValidExpenseCategory(category) {
+      return category in ['STAY', 'TRANSPORT', 'FOOD', 'SPORTS', 'CULTURE', 'OTHER'];
+    }
+
+    function isValidGuideMode(mode) {
+      return mode in ['TOUR_GUIDE', 'SPORTS_SCOUT', 'CULTURE_STORY', 'BUDGET_COACH'];
+    }
+
+    function isValidTripPlan(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+        data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 30 &&
+        data.budgetLimitInr is int && data.budgetLimitInr >= 0 && data.budgetLimitInr <= 10000000 &&
+        data.estimatedCostInr is int && data.estimatedCostInr >= 0 && data.estimatedCostInr <= 10000000 &&
+        data.focus is string && isValidTripFocus(data.focus) &&
+        data.summary is string && data.summary.size() <= 1500 &&
+        data.youthNote is string && data.youthNote.size() <= 600 &&
+        data.itinerary is list && data.itinerary.size() <= 40 &&
+        (data.itinerary.size() == 0 || data.itinerary[0] is map) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBudgetExpense(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.tripId is string && data.tripId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.category is string && isValidExpenseCategory(data.category) &&
+        data.amountInr is int && data.amountInr >= 1 && data.amountInr <= 10000000 &&
+        (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 300)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedGuide(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.mode is string && isValidGuideMode(data.mode) &&
+        data.script is string && data.script.size() >= 1 && data.script.size() <= 3000 &&
+        data.language is string && data.language.size() >= 1 && data.language.size() <= 40 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/trips/{tripId} {
+      allow get: if isOwner(userId) && isValidId(tripId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(tripId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'region', 'durationDays', 'budgetLimitInr',
+          'estimatedCostInr', 'focus', 'summary', 'youthNote', 'itinerary',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'region', 'durationDays', 'budgetLimitInr',
+          'estimatedCostInr', 'focus', 'summary', 'youthNote', 'itinerary',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidTripPlan(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(tripId) &&
+        isValidTripPlan(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'region', 'durationDays', 'budgetLimitInr', 'estimatedCostInr',
+          'focus', 'summary', 'youthNote', 'itinerary', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(tripId);
+    }
+
+    match /users/{userId}/expenses/{expenseId} {
+      allow get: if isOwner(userId) && isValidId(expenseId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(expenseId) &&
+        incoming().keys().hasAll([
+          'userId', 'tripId', 'title', 'category', 'amountInr', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'tripId', 'title', 'category', 'amountInr', 'note', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidBudgetExpense(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(expenseId) &&
+        isValidBudgetExpense(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tripId', 'title', 'category', 'amountInr', 'note', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(expenseId);
+    }
+
+    match /users/{userId}/guides/{guideId} {
+      allow get: if isOwner(userId) && isValidId(guideId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(guideId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'mode', 'script', 'language', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'mode', 'script', 'language', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidSavedGuide(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(guideId) &&
+        isValidSavedGuide(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'mode', 'script', 'language', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(guideId);
+    }
+  }
+}

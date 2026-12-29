@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "TripPlan": {
+      "title": "TripPlan",
+      "description": "User-authored India tourism, youth sports, and culture itinerary with budget summary and day-by-day audio guidance stops.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent path wildcard."
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise trip title."
+        },
+        "region": {
+          "type": "string",
+          "description": "Indian state, circuit, or region."
+        },
+        "durationDays": {
+          "type": "integer",
+          "description": "Trip duration in days (1 to 30)."
+        },
+        "budgetLimitInr": {
+          "type": "integer",
+          "description": "Target budget limit in Indian Rupees (INR)."
+        },
+        "estimatedCostInr": {
+          "type": "integer",
+          "description": "AI-estimated total trip cost in INR."
+        },
+        "focus": {
+          "type": "string",
+          "enum": ["TOURISM", "SPORTS", "CULTURE", "BALANCED"],
+          "description": "Primary youth exploration pillar."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short overview of the itinerary."
+        },
+        "youthNote": {
+          "type": "string",
+          "description": "Youth advancement, concession, or cultural pass guidance."
+        },
+        "itinerary": {
+          "type": "array",
+          "description": "Bounded list (max 40) of day-by-day itinerary stop maps."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "region",
+        "durationDays",
+        "budgetLimitInr",
+        "estimatedCostInr",
+        "focus",
+        "summary",
+        "youthNote",
+        "itinerary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BudgetExpense": {
+      "title": "BudgetExpense",
+      "description": "Individual INR travel expense logged under a user account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "tripId": {
+          "type": "string",
+          "description": "Optional associated trip document ID or empty string for general expenses."
+        },
+        "title": {
+          "type": "string",
+          "description": "Expense title or merchant description."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["STAY", "TRANSPORT", "FOOD", "SPORTS", "CULTURE", "OTHER"],
+          "description": "Expense spending category."
+        },
+        "amountInr": {
+          "type": "integer",
+          "description": "Amount spent in INR (positive integer)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": [
+        "userId",
+        "tripId",
+        "title",
+        "category",
+        "amountInr",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedGuide": {
+      "title": "SavedGuide",
+      "description": "Saved AI voice guide audio script and cultural or sports tip.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short headline for the saved audio guide."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["TOUR_GUIDE", "SPORTS_SCOUT", "CULTURE_STORY", "BUDGET_COACH"],
+          "description": "Voice agent persona used to generate the script."
+        },
+        "script": {
+          "type": "string",
+          "description": "Spoken audio guidance transcript."
+        },
+        "language": {
+          "type": "string",
+          "description": "Language label used for narration."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "mode",
+        "script",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/TripPlan" },
+      "description": "Private user-scoped India tourism, youth sports, and culture trip plans."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/BudgetExpense" },
+      "description": "Private user-scoped INR budget expense entries."
+    },
+    "/users/{userId}/guides/{guideId}": {
+      "schema": { "$ref": "#/entities/SavedGuide" },
+      "description": "Private user-scoped saved AI voice guidance scripts."
+    }
+  }
+}

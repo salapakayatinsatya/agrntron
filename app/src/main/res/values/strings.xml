@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Explore India</string>
+    <string name="tagline">Youth, Culture &amp; Trails of India</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="auth_subtitle">Your AI voice companion for India tourism, youth sports hubs, cultural heritage, and smart INR budgeting.</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_voice">Voice Guide</string>
+    <string name="nav_planner">Planner</string>
+    <string name="nav_budget">Budget</string>
+    <string name="mic_permission_needed">Microphone permission enables real-time voice questions. You can also type anytime.</string>
+    <string name="grant_mic_permission">Allow Mic</string>
+    <string name="ask_voice_guide">Ask Voice Guide</string>
+    <string name="plan_new_trip">Plan New Trip</string>
+    <string name="add_expense">Add Expense</string>
+</resources>

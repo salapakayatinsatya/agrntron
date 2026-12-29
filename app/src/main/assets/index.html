@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore India — Mitra AI Voice Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fcf8f2;
+      --surface: #f3ece1;
+      --surface-high: #ede4d7;
+      --ink: #1e1915;
+      --muted: #5c5047;
+      --primary: #c8551e;
+      --secondary: #0f5e63;
+      --tertiary: #b07200;
+      --deep-teal: #132a2e;
+      --gold-soft: #ffe4a8;
+      --sports: #1e7b4f;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.02em; }
+    .container { width: min(1100px, 92%); margin: 0 auto; }
+    header {
+      padding: 16px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: rgba(252, 248, 242, 0.94);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+      border-bottom: 1px solid #e2d8cc;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--deep-teal);
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--tertiary));
+    }
+    nav { display: flex; gap: 16px; }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    nav a:hover { color: var(--primary); }
+    .hero {
+      padding: 36px 0 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: #332000;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1.08; margin-bottom: 14px; }
+    .hero p { font-size: 1rem; color: var(--muted); max-width: 520px; margin-bottom: 20px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      cursor: pointer;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-outline { background: transparent; color: var(--secondary); border: 1.5px solid var(--secondary); }
+    .mitra-card {
+      background: var(--deep-teal);
+      color: #fff;
+      border-radius: 26px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(19, 42, 46, 0.22);
+    }
+    .orb {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: radial-gradient(circle at 35% 35%, #ff9b6a, var(--primary));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 0 0 10px rgba(200, 85, 30, 0.22);
+      transition: box-shadow 0.25s ease, transform 0.2s ease;
+    }
+    .orb.speaking {
+      background: radial-gradient(circle at 35% 35%, #6cd3d8, var(--secondary));
+      box-shadow: 0 0 0 18px rgba(15, 94, 99, 0.34);
+      transform: scale(1.05);
+    }
+    .mitra-status { font-size: 0.82rem; color: var(--gold-soft); margin-bottom: 8px; font-weight: 600; }
+    .mitra-script { font-size: 0.92rem; color: rgba(255,255,255,0.92); min-height: 64px; margin-bottom: 12px; }
+    .mitra-input-row { display: flex; gap: 8px; }
+    .mitra-input-row input {
+      flex: 1;
+      margin: 0;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+    .mitra-input-row input::placeholder { color: rgba(255,255,255,0.65); }
+    section { padding: 32px 0; }
+    .section-title { font-size: 1.7rem; margin-bottom: 6px; }
+    .section-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid #e6dacb;
+    }
+    .card h3 { font-size: 1.2rem; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 0.9rem; }
+    .planner-box {
+      background: var(--surface-high);
+      border-radius: 24px;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 22px;
+      align-items: start;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cec2b4;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    .output-item {
+      background: var(--bg);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-left: 4px solid var(--secondary);
+      font-size: 0.9rem;
+    }
+    .output-item.culture { border-left-color: var(--tertiary); }
+    .output-item.sports { border-left-color: var(--sports); }
+    .bar-track {
+      height: 10px;
+      background: #e2d8cc;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 10px 0 14px;
+    }
+    .bar-seg { height: 100%; }
+    .stop-list { margin-top: 14px; display: grid; gap: 8px; }
+    .stop-card {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #e6dacb;
+      font-size: 0.86rem;
+    }
+    .stop-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+      color: #fff;
+    }
+    footer {
+      border-top: 1px solid #e2d8cc;
+      padding: 22px 0 36px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 16px;
+    }
+    @media (max-width: 780px) {
+      .hero, .planner-box { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand"><span class="brand-dot"></span> Explore India</div>
+      <nav>
+        <a href="#pillars">Pillars</a>
+        <a href="#planner">INR Planner</a>
+        <a href="#mitra">Mitra</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <span class="badge">Youth Advancement • Tourism • Culture</span>
+          <h1>Discover India with <em>Mitra</em>.</h1>
+          <p>
+            Plan heritage tourism, youth sports &amp; adventure camps, cultural trails, and smart INR budgets with live spoken guidance.
+          </p>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="speakMitraDemo()">Talk to Mitra</button>
+            <a href="#planner"><button class="btn btn-secondary">INR Planner</button></a>
+            <button class="btn btn-outline" onclick="stopSpeech()">Stop Audio</button>
+          </div>
+        </div>
+
+        <div class="mitra-card" id="mitra">
+          <div class="orb" id="mitraOrb" onclick="speakMitraDemo()">Mitra</div>
+          <div class="mitra-status" id="mitraStatus">Tap orb for live audio intro</div>
+          <p class="mitra-script" id="mitraScript">
+            "Namaste! I am Mitra, your AI voice guide for Explore India. Ask about tourism circuits, youth sports hubs, or student budgets in rupees."
+          </p>
+          <div class="mitra-input-row">
+            <input id="mitraQuery" type="text" placeholder="Ask Mitra about Ladakh, Jaipur, sports..." onkeydown="if(event.key==='Enter') askMitraQuick()" />
+            <button class="btn btn-primary" onclick="askMitraQuick()" style="padding:10px 16px;">Ask</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="pillars">
+        <h2 class="section-title">Youth Advancement Pillars</h2>
+        <p class="section-sub">Designed for students, athletes, backpackers, and culture explorers across India.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Cultural Heritage</h3>
+            <p>Audio guides for stepwells, UNESCO monuments, folk music traditions, crafts, and festivals across every state.</p>
+          </div>
+          <div class="card">
+            <h3>Youth Sports &amp; Trails</h3>
+            <p>Khelo India hubs, Himalayan trekking routes, Rishikesh river rafting, cycling circuits, kabaddi, and kho-kho venues.</p>
+          </div>
+          <div class="card">
+            <h3>Smart INR Budgets</h3>
+            <p>Youth Hostel (YHAI) stays, rail travel tips, shared gear rentals, and real-time category spend tracking.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="planner">
+        <h2 class="section-title">Interactive Circuit &amp; Budget Planner</h2>
+        <p class="section-sub">Switch regions, days, and rupee budget to generate a balanced tourism, sports, and culture preview.</p>
+        <div class="planner-box">
+          <div>
+            <label for="region">Region / Circuit</label>
+            <select id="region" onchange="renderPlan()">
+              <option value="jaipur">Jaipur &amp; Amber, Rajasthan</option>
+              <option value="rishikesh">Rishikesh, Uttarakhand</option>
+              <option value="hampi">Hampi, Karnataka</option>
+              <option value="shillong">Shillong, Meghalaya</option>
+            </select>
+            <label for="days">Duration (Days)</label>
+            <input id="days" type="number" min="2" max="14" value="4" oninput="renderPlan()" />
+            <label for="budget">Target Budget (INR ₹)</label>
+            <input id="budget" type="number" min="3000" max="200000" step="500" value="12000" oninput="renderPlan()" />
+            <button class="btn btn-primary" onclick="speakCurrentPlan()">Read Plan with Mitra</button>
+          </div>
+          <div id="planOutput"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Explore India &amp; Mitra — Youth Advancement, Tourism, Sports &amp; Culture Web Companion.
+    </footer>
+  </div>
+
+  <script>
+    const formatInr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+
+    const circuits = {
+      jaipur: {
+        name: "Jaipur & Amber, Rajasthan",
+        stops: [
+          { day: 1, tag: "Culture", color: "#b07200", title: "Hawa Mahal & Old City Heritage Walk", cost: 400 },
+          { day: 2, tag: "Tourism", color: "#0f5e63", title: "Amber Fort & Panna Meena Stepwell", cost: 650 },
+          { day: 3, tag: "Sports", color: "#1e7b4f", title: "Nahargarh Sunrise Cycling & Ridge Trail", cost: 500 }
+        ]
+      },
+      rishikesh: {
+        name: "Rishikesh, Uttarakhand",
+        stops: [
+          { day: 1, tag: "Sports", color: "#1e7b4f", title: "Ganga White-Water Rafting & Kayak Intro", cost: 1400 },
+          { day: 2, tag: "Culture", color: "#b07200", title: "Triveni Ghat Evening Aarti & Folk Walk", cost: 150 },
+          { day: 3, tag: "Tourism", color: "#0f5e63", title: "Neer Garh Waterfall & Suspension Bridge Trail", cost: 350 }
+        ]
+      },
+      hampi: {
+        name: "Hampi, Karnataka",
+        stops: [
+          { day: 1, tag: "Culture", color: "#b07200", title: "Vittala Temple & Stone Chariot Audio Tour", cost: 450 },
+          { day: 2, tag: "Sports", color: "#1e7b4f", title: "Bouldering Basics & Heritage Bicycle Loop", cost: 700 },
+          { day: 3, tag: "Tourism", color: "#0f5e63", title: "Matanga Hill Sunrise & Tungabhadra Coracle", cost: 300 }
+        ]
+      },
+      shillong: {
+        name: "Shillong, Meghalaya",
+        stops: [
+          { day: 1, tag: "Tourism", color: "#0f5e63", title: "Umiam Lake Viewpoint & Don Bosco Museum", cost: 500 },
+          { day: 2, tag: "Sports", color: "#1e7b4f", title: "David Scott Youth Trek & Stream Crossings", cost: 850 },
+          { day: 3, tag: "Culture", color: "#b07200", title: "Khasi Craft Market & Live Acoustic Night", cost: 600 }
+        ]
+      }
+    };
+
+    function renderPlan() {
+      const key = document.getElementById("region").value;
+      const circuit = circuits[key];
+      const days = Math.max(2, Math.min(14, Number(document.getElementById("days").value) || 4));
+      const budget = Math.max(3000, Number(document.getElementById("budget").value) || 12000);
+      const stay = budget * 0.28, transport = budget * 0.24, food = budget * 0.20, sports = budget * 0.16, culture = budget * 0.12;
+
+      const stopsHtml = circuit.stops.map(s => `
+        <div class="stop-card">
+          <span class="stop-tag" style="background:${s.color};">${s.tag}</span>
+          <strong>Day ${s.day}: ${s.title}</strong> — ~${formatInr(s.cost)}
+        </div>
+      `).join("");
+
+      document.getElementById("planOutput").innerHTML = `
+        <h3>${circuit.name} (${days} days)</h3>
+        <div class="bar-track">
+          <div class="bar-seg" style="width:28%;background:#0f5e63;"></div>
+          <div class="bar-seg" style="width:24%;background:#3d63a8;"></div>
+          <div class="bar-seg" style="width:20%;background:#c8551e;"></div>
+          <div class="bar-seg" style="width:16%;background:#1e7b4f;"></div>
+          <div class="bar-seg" style="width:12%;background:#b07200;"></div>
+        </div>
+        <div class="output-item"><span><strong>Youth Hostel &amp; Stay</strong> (28%)</span><strong>${formatInr(stay)}</strong></div>
+        <div class="output-item"><span><strong>Rail &amp; Local Transit</strong> (24%)</span><strong>${formatInr(transport)}</strong></div>
+        <div class="output-item"><span><strong>Local Meals &amp; Chai</strong> (20%)</span><strong>${formatInr(food)}</strong></div>
+        <div class="output-item sports"><span><strong>Sports, Treks &amp; Gear</strong> (16%)</span><strong>${formatInr(sports)}</strong></div>
+        <div class="output-item culture"><span><strong>Heritage &amp; Culture</strong> (12%)</span><strong>${formatInr(culture)}</strong></div>
+        <p style="font-size:0.84rem;color:#5c5047;margin-top:6px;">Daily target: <strong>${formatInr(budget / days)}</strong> per traveler.</p>
+        <div class="stop-list">${stopsHtml}</div>
+      `;
+    }
+
+    function speakText(text) {
+      const orb = document.getElementById("mitraOrb");
+      const status = document.getElementById("mitraStatus");
+      document.getElementById("mitraScript").textContent = `"${text}"`;
+      if (!("speechSynthesis" in window)) {
+        status.textContent = "Preview ready (audio unavailable in this browser)";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-IN";
+      u.rate = 1.0;
+      u.onstart = () => { orb.classList.add("speaking"); status.textContent = "Mitra is speaking..."; };
+      u.onend = () => { orb.classList.remove("speaking"); status.textContent = "Tap orb for live audio intro"; };
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      document.getElementById("mitraOrb").classList.remove("speaking");
+      document.getElementById("mitraStatus").textContent = "Tap orb for live audio intro";
+    }
+
+    function speakMitraDemo() {
+      speakText("Namaste! I am Mitra, your AI voice guide for Explore India. Choose a circuit below to preview heritage spots, youth sports trails, and smart rupee budgets.");
+    }
+
+    function askMitraQuick() {
+      const q = document.getElementById("mitraQuery").value.trim().toLowerCase();
+      if (!q) return speakMitraDemo();
+      let reply = "Use the INR Planner below to explore Jaipur, Rishikesh, Hampi, or Shillong with youth hostel stays and sports stops.";
+      if (q.includes("sport") || q.includes("trek") || q.includes("raft")) {
+        reply = "For youth sports, head to Rishikesh for rafting and kayaking, Shillong for the David Scott trek, or Jaipur for sunrise ridge cycling.";
+      } else if (q.includes("budget") || q.includes("cheap") || q.includes("student") || q.includes("rupee")) {
+        reply = "Book YHAI youth hostels for affordable dorms, travel by rail, carry your student ID for monument passes, and split gear rentals with your group.";
+      } else if (q.includes("jaipur") || q.includes("culture") || q.includes("heritage")) {
+        reply = "In Jaipur, start at Hawa Mahal at sunrise, explore Panna Meena stepwell and Amber Fort, then ride the Nahargarh ridge at dusk.";
+      } else if (q.includes("ladakh")) {
+        reply = "For Ladakh on a youth budget, acclimatize on day one in Leh, cycle the local monasteries, and share transport permits to Pangong with fellow travelers.";
+      }
+      document.getElementById("mitraQuery").value = "";
+      speakText(reply);
+    }
+
+    function speakCurrentPlan() {
+      const key = document.getElementById("region").value;
+      const circuit = circuits[key];
+      const days = Math.max(2, Math.min(14, Number(document.getElementById("days").value) || 4));
+      const budget = Math.max(3000, Number(document.getElementById("budget").value) || 12000);
+      speakText(`For ${days} days in ${circuit.name} with ${budget} rupees, budget about ${Math.round(budget / days)} rupees per day across stay, rail, food, sports, and culture.`);
+    }
+
+    renderPlan();
+  </script>
+</body>
+</html>
